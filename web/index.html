@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#fef9f3" />
+    <title>TwinTreat · 双份甜点</title>
+    <style>
+      /* design.css */
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <svg viewBox="0 0 50 50" aria-hidden="true">
+          <path
+            fill="#64906a"
+            d="M15 29Q10 1 36 3Q49 2 50 10Q35 17 32 6Q15 9 18 29M30 8Q41 12 38 31L34 31Q38 13 29 10"
+          />
+          <circle cx="14" cy="34" r="13" fill="#ca3555" />
+          <circle cx="36" cy="30" r="12" fill="#e54f60" />
+          <path
+            d="M6 34Q6 29 11 28M29 30Q29 25 33 24"
+            stroke="white"
+            stroke-width="3"
+            stroke-linecap="round"
+            fill="none"
+          /></svg
+        >TwinTreat
+      </div>
+      <nav>
+        <button id="guide">分配规则</button><button id="restore">恢复示例</button
+        ><button class="primary" id="png">保存分盘图 ↓</button>
+      </nav>
+    </header>
+    <main>
+      <div class="title">
+        <div>
+          <h1>一人两块，水果也平分。</h1>
+          <p>调整角度和配对，让每种水果的数量、每盘的水果总数都相差最多一颗。</p>
+        </div>
+        <div class="people">
+          <span>用餐人数</span><button id="less" aria-label="减少人数">−</button><strong id="n"></strong
+          ><button id="more" aria-label="增加人数">＋</button>
+        </div>
+      </div>
+      <div class="workspace">
+        <section class="stage">
+          <div class="edit">
+            <div id="tools" class="tabs">
+              <button data-tool="move">查看</button><button data-tool="red"><i class="red"></i>草莓</button
+              ><button data-tool="blue"><i class="blue"></i>蓝莓</button
+              ><button data-tool="del">删除</button>
+            </div>
+            <button id="undo">↶ 撤回</button><button id="photo">本机照片 ↑</button
+            ><input type="file" accept="image/jpeg,image/png,image/webp" id="upload" hidden />
+          </div>
+          <div class="worktop">
+            <div id="hintAngle"></div>
+            <canvas
+              id="cake"
+              aria-label="等分圆形蛋糕的俯视图。点选扇形查看归属，按住水果可移动。"
+            ></canvas>
+            <div class="sticker"><span id="amount"></span><small>等大扇形</small></div>
+          </div>
+          <div class="editing"><span id="tip"></span><button id="clear">清空标记</button></div>
+          <div class="sliders">
+            <label
+              >角度余量 <input id="tolerance" type="range" min="0" max="5" step="0.25" /><output
+                id="deg"
+              ></output></label
+            ><label id="radiusLabel"
+              >标记半径 <input id="radius" type="range" min="2" max="16" step=".5" value="9" /><output
+                id="size"
+              ></output></label
+            ><label id="zoomLabel" hidden
+              >照片缩放 <input id="zoom" type="range" min=".55" max="3" step=".01" value="1"
+            /></label>
+          </div>
+          <div id="photobar" hidden>
+            <button id="align">平移照片</button
+            ><span>拖动对准外圈，缩放后再标水果。修改照片位置会清空标记。</span>
+          </div>
+        </section>
+        <aside>
+          <section class="bill">
+            <small>YOUR SERVING PLAN</small>
+            <div class="total">
+              <div><span>提前取下 </span><b id="moved"></b><span> 颗</span></div>
+              <div class="inventory">
+                <span><i class="red"></i><b id="reds"></b> 草莓</span
+                ><span><i class="blue"></i><b id="blues"></b> 蓝莓</span>
+              </div>
+            </div>
+            <div id="modes">
+              <button data-mode="classic">对面配对<b></b></button
+              ><button data-mode="fixed">只改配对<b></b></button
+              ><button data-mode="best">角度与配对<b></b></button>
+            </div>
+            <p id="compare"></p>
+          </section>
+          <section class="card">
+            <div class="line">
+              <h2>分盘清单</h2>
+              <button id="all">显示全部</button>
+            </div>
+            <div class="key">
+              <span>盘号</span><span>扇形编号</span><span>最终水果</span><span>需补</span>
+            </div>
+            <div id="pairs"></div>
+            <div id="transfer" aria-live="polite"></div>
+            <button id="report">下载配对记录　↓</button>
+          </section>
+        </aside>
+      </div>
+      <div class="notes"><span id="stats"></span><span>TwinTreat　/　0.1.0　·　本机计算</span></div>
+    </main>
+    <dialog id="how">
+      <button id="close">关闭</button><small>SERVING NOTES</small>
+      <h2>分配规则</h2>
+      <p>
+        俯拍圆形蛋糕，把圆心对准画面中央，缩放到边缘刚好贴合虚线。切换草莓或蓝莓标记，在每颗水果中心点一下，调整半径覆盖它的完整外形。两种标记也可以代表其他两种配料。
+      </p>
+      <p>
+        从正上方开始顺时针读角度。蛋糕等分为人数的两倍，每盘拿两个编号。先把图中带黄圈和盘号的水果取下，再分块装盘，最后按黄圈内的字母补到对应盘里。
+      </p>
+      <p>
+        每种水果按颗计数，每盘同种水果、所有水果的数量差都不超过
+        1。容许每条边界在角度余量内偏转，凡是可能压到边界的水果都会提前取下。其余只在平衡数量所需时移动。
+      </p>
+      <p>
+        对面配对从 0° 开始，把相对的两块装一盘。只改配对保留
+        0°。角度与配对一起调整时，优先少挪水果，再选可用角度范围更宽的方案。只比较标记圆与扇形的关系。结果取决于标记精度，未估算重量或成分。
+      </p>
+      <p>照片仅在本机使用。保存的分盘图包含当前蛋糕画面，配对记录只包含几何数据、盘号和候选方案。</p>
+    </dialog>
+    <script>
+      /* core.js */
+    </script>
+    <script>
+      /* tart.js */
+    </script>
+    <script>
+      /* app.js */
+    </script>
+  </body>
+</html>
